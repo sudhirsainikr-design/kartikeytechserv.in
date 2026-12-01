@@ -638,11 +638,11 @@
 	<main>
 
 <!-- KTS_PHONEPE_ISOLATED_TRIAL_V2: hidden on the normal KTS website -->
-<section id="ktsPhonePeTrial" hidden aria-label="PhonePe Sandbox Payment Trial">
+<section id="ktsPhonePeTrial" hidden aria-label="PhonePe Production Payment Verification">
   <div class="container">
     <div class="kts-admin-box">
-      <h2>PhonePe ₹2,000 Sandbox Trial</h2>
-      <p>Authorized KTS administrator only. This is a Sandbox test, not a real payment.</p>
+      <h2>PhonePe ₹2,000 Production Verification</h2>
+      <p>Authorized KTS administrator only. This is a real ₹2,000 production payment; your card or UPI will be debited.</p>
       <div id="ktsTrialLoggedOut">
         <form id="ktsTrialLoginForm" autocomplete="on">
           <label for="ktsTrialEmail">Admin email</label>
@@ -656,7 +656,7 @@
         <p>Authorized administrator: <strong id="ktsTrialIdentity"></strong></p>
         <button type="button" class="btn btn-primary" id="ktsPhonePePaymentButton" disabled>Pay ₹2,000 via PhonePe</button>
         <button type="button" class="btn btn-secondary" id="ktsTrialSignOut">Sign Out</button>
-        <p class="kts-admin-helper">Checkout remains disabled until the Azure Sandbox switches are deliberately enabled.</p>
+        <p class="kts-admin-helper">Live checkout requires the KTS server to confirm PRODUCTION and ₹2,000. Verify the payment status before retrying.</p>
       </div>
       <p id="ktsTrialStatus" class="kts-admin-status" role="status" aria-live="polite"></p>
     </div>
@@ -1547,7 +1547,7 @@ document.addEventListener("keydown", function (event) {
                 if (!res.ok) return;
                 const config = await res.json();
                 trialButton.disabled = !(config.checkoutEnabled === true &&
-                    config.environment === "SANDBOX" && config.amountRupees === 2000);
+                    config.environment === "PRODUCTION" && config.amountRupees === 2000);
             } catch { /* fail closed */ }
         }
         async function verifyTrialResult() {
@@ -1566,7 +1566,7 @@ document.addEventListener("keydown", function (event) {
                 if (!response.ok) throw new Error("Verification unavailable");
                 const result = await response.json();
                 if (result.orderId !== paymentReturnId || result.amountRupees !== 2000 ||
-                    result.environment !== "SANDBOX") throw new Error("Response mismatch");
+                    result.environment !== "PRODUCTION") throw new Error("Response mismatch");
                 const state = String(result.status || "").toUpperCase();
                 const recorded = String(result.recordedState || "").toUpperCase();
                 if (state === "COMPLETED" && recorded === "COMPLETED") {
@@ -1602,7 +1602,7 @@ document.addEventListener("keydown", function (event) {
                 if (!currentAdmin || trialButton.disabled || trialPending || validPaymentReturn) return;
                 trialPending = true;
                 trialButton.disabled = true;
-                trialStatus.textContent = "Opening PhonePe Sandbox...";
+                trialStatus.textContent = "Opening PhonePe Production checkout...";
                 try {
                     const token = await currentAdmin.getIdToken();
                     let intent = sessionStorage.getItem("ktsPhonePeIntent");
